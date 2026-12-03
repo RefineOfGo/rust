@@ -624,6 +624,7 @@ impl RustcInternal for Abi {
             Abi::Custom => rustc_abi::ExternAbi::Custom,
             Abi::Swift => rustc_abi::ExternAbi::Swift,
             Abi::Rog => rustc_abi::ExternAbi::Rog,
+            Abi::RogClosure => rustc_abi::ExternAbi::RogClosure,
             Abi::RogCold => rustc_abi::ExternAbi::RogCold,
         }
     }

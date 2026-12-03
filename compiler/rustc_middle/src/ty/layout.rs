@@ -1337,7 +1337,7 @@ pub fn fn_can_unwind(tcx: TyCtxt<'_>, fn_def_id: Option<DefId>, abi: ExternAbi) 
         | RustInvalid
         | Swift
         | LlvmIntrinsic => false,
-        Rust | RustCall | RustCold | RustPreserveNone | RustTail | Rog | RogCold => {
+        Rust | RustCall | RustCold | RustPreserveNone | RustTail | Rog | RogClosure | RogCold => {
             tcx.sess.panic_strategy().unwinds()
         }
     }

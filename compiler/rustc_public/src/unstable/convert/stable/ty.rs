@@ -1014,6 +1014,7 @@ impl<'tcx> Stable<'tcx> for rustc_abi::ExternAbi {
         match *self {
             ExternAbi::Rust => Abi::Rust,
             ExternAbi::Rog => Abi::Rog,
+            ExternAbi::RogClosure => Abi::RogClosure,
             ExternAbi::RogCold => Abi::RogCold,
             ExternAbi::C { unwind } => Abi::C { unwind },
             ExternAbi::Cdecl { unwind } => Abi::Cdecl { unwind },

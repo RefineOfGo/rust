@@ -35,8 +35,10 @@ trait ArgAttributesExt {
     );
 }
 
-const ABI_AFFECTING_ATTRIBUTES: [(ArgAttribute, llvm::AttributeKind); 1] =
-    [(ArgAttribute::InReg, llvm::AttributeKind::InReg)];
+const ABI_AFFECTING_ATTRIBUTES: [(ArgAttribute, llvm::AttributeKind); 2] = [
+    (ArgAttribute::InReg, llvm::AttributeKind::InReg),
+    (ArgAttribute::Nest, llvm::AttributeKind::Nest),
+];
 
 const OPTIMIZATION_ATTRIBUTES: [(ArgAttribute, llvm::AttributeKind); 6] = [
     (ArgAttribute::NoAlias, llvm::AttributeKind::NoAlias),
@@ -726,7 +728,7 @@ impl AbiBuilderMethods for Builder<'_, '_, '_> {
 pub(crate) fn to_llvm_calling_convention(sess: &Session, abi: CanonAbi) -> llvm::CallConv {
     match abi {
         CanonAbi::C => llvm::CCallConv,
-        CanonAbi::Rust | CanonAbi::Rog => llvm::ROGCallConv,
+        CanonAbi::Rust | CanonAbi::Rog | CanonAbi::RogClosure => llvm::ROGCallConv,
         CanonAbi::RogCold => llvm::ROGColdCallConv,
         CanonAbi::RustCold => llvm::PreserveMost,
         CanonAbi::RustPreserveNone => match &sess.target.arch {

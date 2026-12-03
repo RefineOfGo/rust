@@ -108,6 +108,7 @@ impl AbiMap {
 
             (ExternAbi::Swift, _) => CanonAbi::Swift,
             (ExternAbi::Rog, _) => CanonAbi::Rog,
+            (ExternAbi::RogClosure, _) => CanonAbi::RogClosure,
             (ExternAbi::RogCold, _) => CanonAbi::RogCold,
 
             (ExternAbi::System { .. }, ArchKind::X86)

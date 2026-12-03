@@ -61,6 +61,11 @@ pub enum ExternAbi {
     /// This ABI is guaranteed to be mapped into LLVM's "rogcc".
     Rog,
 
+    /// ROG-specific ABI for invoking or defining Go closures/func values.
+    /// Uses LLVM's "rogcc" and marks the trailing pointer parameter with LLVM `nest`
+    /// (R10 on x86_64, X15 on aarch64).
+    RogClosure,
+
     /// ROG-specific ABI for helpers on a very cold path, such as `rog_morestack_abi`.
     /// This ABI is guaranteed to be mapped into LLVM's ROG cold calling convention.
     RogCold,
@@ -209,6 +214,7 @@ abi_impls! {
             RiscvInterruptM =><= "riscv-interrupt-m",
             RiscvInterruptS =><= "riscv-interrupt-s",
             Rog =><= "rog",
+            RogClosure =><= "rog-closure",
             RogCold =><= "rog-cold",
             RustCall =><= "rust-call",
             RustCold =><= "rust-cold",
@@ -300,7 +306,16 @@ impl ExternAbi {
     /// - are subject to change between compiler versions
     pub fn is_rustic_abi(self) -> bool {
         use ExternAbi::*;
-        matches!(self, Rust | RustCall | RustCold | RustPreserveNone | RustTail | Rog | RogCold)
+        matches!(
+            self,
+            Rust | RustCall
+                | RustCold
+                | RustPreserveNone
+                | RustTail
+                | Rog
+                | RogClosure
+                | RogCold
+        )
     }
 
     /// Returns whether the ABI supports C variadics. This only controls whether we allow *imports*
@@ -371,6 +386,7 @@ impl ExternAbi {
             | Self::RustInvalid
             | Self::LlvmIntrinsic
             | Self::Rog
+            | Self::RogClosure
             | Self::RogCold
             | Self::EfiApi
             | Self::Aapcs { .. }

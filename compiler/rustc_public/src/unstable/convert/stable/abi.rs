@@ -127,6 +127,7 @@ impl<'tcx> Stable<'tcx> for CanonAbi {
             CanonAbi::RustPreserveNone => CallConvention::PreserveNone,
             CanonAbi::RustTail => CallConvention::Tail,
             CanonAbi::Rog => CallConvention::Rog,
+            CanonAbi::RogClosure => CallConvention::RogClosure,
             CanonAbi::RogCold => CallConvention::RogCold,
             CanonAbi::Custom => CallConvention::Custom,
             CanonAbi::Swift => CallConvention::Swift,

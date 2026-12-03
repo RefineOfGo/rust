@@ -241,7 +241,7 @@ impl<'gcc, 'tcx> FnAbiGccExt<'gcc, 'tcx> for FnAbi<'tcx, Ty<'tcx>> {
 pub fn conv_to_fn_attribute<'gcc>(sess: &Session, conv: CanonAbi) -> Option<FnAttribute<'gcc>> {
     let attribute = match conv {
         CanonAbi::C | CanonAbi::Rust => return None,
-        CanonAbi::Rog | CanonAbi::RogCold => {
+        CanonAbi::Rog | CanonAbi::RogClosure | CanonAbi::RogCold => {
             sess.dcx().fatal("gcc/gccjit backend does not support ROG calling conventions")
         }
         CanonAbi::RustPreserveNone => {
