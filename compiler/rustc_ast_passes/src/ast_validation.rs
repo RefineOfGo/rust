@@ -570,6 +570,7 @@ impl<'a> AstValidator<'a> {
                     | CanonAbi::RustTail
                     | CanonAbi::Swift
                     | CanonAbi::Rog
+                    | CanonAbi::RogClosure
                     | CanonAbi::RogCold
                     | CanonAbi::Arm(_)
                     | CanonAbi::X86(_) => { /* nothing to check */ }

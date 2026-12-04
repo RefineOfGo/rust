@@ -129,6 +129,8 @@ mod attr_impl {
             /// executing. Only valid on arguments (including return values that are passed
             /// indirectly as arguments).
             const NoFree   = 1 << 9;
+            /// Closure context pointer passed in the dedicated `nest` register.
+            const Nest     = 1 << 10;
         }
     }
     rustc_data_structures::external_bitflags_debug! { ArgAttribute }
@@ -194,6 +196,8 @@ impl ArgAttributes {
         // Everything else is things like noalias, dereferenceable, nonnull, ...
         // (This also applies to pointee_size, pointee_align.)
         if self.regular.contains(ArgAttribute::InReg) != other.regular.contains(ArgAttribute::InReg)
+            || self.regular.contains(ArgAttribute::Nest)
+                != other.regular.contains(ArgAttribute::Nest)
         {
             return false;
         }
@@ -747,8 +751,10 @@ impl<'a, Ty> FnAbi<'a, Ty> {
             _ => {}
         };
 
-        let use_rog_register_map =
-            matches!(self.conv, CanonAbi::Rust | CanonAbi::Rog | CanonAbi::RogCold);
+        let use_rog_register_map = matches!(
+            self.conv,
+            CanonAbi::Rust | CanonAbi::Rog | CanonAbi::RogClosure | CanonAbi::RogCold
+        );
         for (arg_idx, arg) in self
             .args
             .iter_mut()
@@ -921,6 +927,21 @@ impl<'a, Ty> FnAbi<'a, Ty> {
                 }
 
                 _ => {}
+            }
+        }
+
+        if self.conv == CanonAbi::RogClosure {
+            let last = self
+                .args
+                .last_mut()
+                .expect("extern \"rog-closure\" requires a trailing pointer context argument");
+            match &mut last.mode {
+                PassMode::Direct(attrs) => {
+                    attrs.set(ArgAttribute::Nest);
+                }
+                mode => panic!(
+                    "extern \"rog-closure\" trailing context argument must be a direct pointer, got {mode:?}"
+                ),
             }
         }
     }

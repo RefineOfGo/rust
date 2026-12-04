@@ -80,6 +80,7 @@ pub fn extern_abi_stability(abi: ExternAbi) -> Result<(), UnstableAbi> {
         | ExternAbi::System { .. }
         | ExternAbi::EfiApi
         | ExternAbi::Rog
+        | ExternAbi::RogClosure
         | ExternAbi::RogCold => Ok(()),
         ExternAbi::LlvmIntrinsic => Err(UnstableAbi {
             abi,

@@ -455,6 +455,7 @@ pub enum CallConvention {
     C,
     Rust,
     Rog,
+    RogClosure,
     RogCold,
 
     Cold,

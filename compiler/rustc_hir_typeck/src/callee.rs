@@ -225,6 +225,7 @@ impl<'a, 'tcx> FnCtxt<'a, 'tcx> {
             | CanonAbi::RustTail
             | CanonAbi::Swift
             | CanonAbi::Rog
+            | CanonAbi::RogClosure
             | CanonAbi::RogCold
             | CanonAbi::Arm(_)
             | CanonAbi::X86(_) => {}

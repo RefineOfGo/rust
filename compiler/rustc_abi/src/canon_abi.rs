@@ -30,6 +30,7 @@ pub enum CanonAbi {
     RustPreserveNone,
     RustTail,
     Rog,
+    RogClosure,
     RogCold,
 
     /// An ABI that rustc does not know how to call or define.
@@ -67,6 +68,7 @@ impl CanonAbi {
             | CanonAbi::RustPreserveNone
             | CanonAbi::RustTail
             | CanonAbi::Rog
+            | CanonAbi::RogClosure
             | CanonAbi::RogCold => true,
             CanonAbi::C
             | CanonAbi::Custom
@@ -91,6 +93,7 @@ impl fmt::Display for CanonAbi {
             CanonAbi::RustPreserveNone => ExternAbi::RustPreserveNone,
             CanonAbi::RustTail => ExternAbi::RustTail,
             CanonAbi::Rog => ExternAbi::Rog,
+            CanonAbi::RogClosure => ExternAbi::RogClosure,
             CanonAbi::RogCold => ExternAbi::RogCold,
             CanonAbi::Custom => ExternAbi::Custom,
             CanonAbi::Swift => ExternAbi::Swift,

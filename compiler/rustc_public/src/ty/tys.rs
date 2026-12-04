@@ -875,6 +875,7 @@ pub enum Abi {
     RustTail,
     RustInvalid,
     Rog,
+    RogClosure,
     RogCold,
     Custom,
     Swift,
