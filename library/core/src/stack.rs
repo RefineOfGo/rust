@@ -1,3 +1,9 @@
+#[cfg(any(
+    all(target_os = "linux", target_arch = "x86_64"),
+    all(target_os = "linux", target_arch = "aarch64"),
+    all(target_os = "macos", target_arch = "x86_64"),
+    all(target_os = "macos", target_arch = "aarch64"),
+))]
 use crate::arch::asm;
 use crate::intrinsics::abort;
 
@@ -86,10 +92,12 @@ pub fn get_stack_limit() -> usize {
         let mut limit: usize;
         asm!(
             "mrs {tls}, tpidr_el0",
-            "add {tls}, {tls}, :tprel_hi12:rog_stack_limit",
-            "ldr {limit}, [{tls}, :tprel_lo12_nc:rog_stack_limit]",
+            "adrp {off}, :gottprel:rog_stack_limit",
+            "ldr {off}, [{off}, :gottprel_lo12:rog_stack_limit]",
+            "ldr {limit}, [{tls}, {off}]",
             tls = out(reg) _,
-            limit = out(reg) limit
+            off = out(reg) _,
+            limit = out(reg) limit,
         );
         limit
     }
@@ -121,6 +129,20 @@ pub fn get_stack_limit() -> usize {
     }
 }
 
+/// Get the stack limit (lower boundary) of the current rog-routine.
+#[cfg(not(any(
+    all(target_os = "linux", target_arch = "x86_64"),
+    all(target_os = "linux", target_arch = "aarch64"),
+    all(target_os = "macos", target_arch = "x86_64"),
+    all(target_os = "macos", target_arch = "aarch64"),
+)))]
+#[stable(feature = "rog", since = "1.0.0")]
+#[no_split]
+#[inline(always)]
+pub fn get_stack_limit() -> usize {
+    0
+}
+
 /// Set the stack limit (lower boundary) of the current rog-routine.
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[stable(feature = "rog", since = "1.0.0")]
@@ -140,10 +162,12 @@ pub unsafe fn set_stack_limit(limit: usize) {
     unsafe {
         asm!(
             "mrs {tls}, tpidr_el0",
-            "add {tls}, {tls}, :tprel_hi12:rog_stack_limit",
-            "str {limit}, [{tls}, :tprel_lo12_nc:rog_stack_limit]",
+            "adrp {off}, :gottprel:rog_stack_limit",
+            "ldr {off}, [{off}, :gottprel_lo12:rog_stack_limit]",
+            "str {limit}, [{tls}, {off}]",
             tls = out(reg) _,
-            limit = in(reg) limit
+            off = out(reg) _,
+            limit = in(reg) limit,
         );
     }
 }
@@ -171,3 +195,15 @@ pub unsafe fn set_stack_limit(limit: usize) {
         *tls.offset(6) = limit
     }
 }
+
+/// Set the stack limit (lower boundary) of the current rog-routine.
+#[cfg(not(any(
+    all(target_os = "linux", target_arch = "x86_64"),
+    all(target_os = "linux", target_arch = "aarch64"),
+    all(target_os = "macos", target_arch = "x86_64"),
+    all(target_os = "macos", target_arch = "aarch64"),
+)))]
+#[stable(feature = "rog", since = "1.0.0")]
+#[no_split]
+#[inline(always)]
+pub unsafe fn set_stack_limit(_limit: usize) {}
