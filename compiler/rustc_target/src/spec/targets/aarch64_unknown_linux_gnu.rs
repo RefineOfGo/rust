@@ -5,7 +5,7 @@ use crate::spec::{
 
 pub(crate) fn target() -> Target {
     Target {
-        llvm_target: "aarch64-unknown-linux-gnu".into(),
+        llvm_target: "aarch64-rog-linux-gnu".into(),
         metadata: TargetMetadata {
             description: Some("ARM64 Linux (kernel 4.1, glibc 2.17+)".into()),
             tier: Some(1),
