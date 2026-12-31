@@ -92,11 +92,8 @@ pub fn get_stack_limit() -> usize {
         let mut limit: usize;
         asm!(
             "mrs {tls}, tpidr_el0",
-            "adrp {off}, :gottprel:rog_stack_limit",
-            "ldr {off}, [{off}, :gottprel_lo12:rog_stack_limit]",
-            "ldr {limit}, [{tls}, {off}]",
+            "ldr {limit}, [{tls}, #16]",
             tls = out(reg) _,
-            off = out(reg) _,
             limit = out(reg) limit,
         );
         limit
@@ -162,11 +159,8 @@ pub unsafe fn set_stack_limit(limit: usize) {
     unsafe {
         asm!(
             "mrs {tls}, tpidr_el0",
-            "adrp {off}, :gottprel:rog_stack_limit",
-            "ldr {off}, [{off}, :gottprel_lo12:rog_stack_limit]",
-            "str {limit}, [{tls}, {off}]",
+            "str {limit}, [{tls}, #16]",
             tls = out(reg) _,
-            off = out(reg) _,
             limit = in(reg) limit,
         );
     }
